@@ -30,5 +30,8 @@ namespace Fusio\Adapter\GraphQL;
  */
 interface ClientInterface
 {
+    /**
+     * @param array<string, mixed>|null $variables
+     */
     public function request(string $query, ?array $variables = null, ?string $operationName = null): mixed;
 }

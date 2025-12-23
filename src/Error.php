@@ -21,6 +21,8 @@
 
 namespace Fusio\Adapter\GraphQL;
 
+use stdClass;
+
 /**
  * Error
  *
@@ -30,10 +32,16 @@ namespace Fusio\Adapter\GraphQL;
  */
 class Error
 {
-    protected string $message;
-    protected ?array $locations = null;
-    protected ?array $path = null;
-    protected ?\stdClass $extensions = null;
+    private string $message;
+    /**
+     * @var list<ErrorLocation>|null
+     */
+    private ?array $locations = null;
+    /**
+     * @var list<string>|null
+     */
+    private ?array $path = null;
+    private ?stdClass $extensions = null;
 
     public function __construct(string $message)
     {
@@ -45,49 +53,79 @@ class Error
         return $this->message;
     }
 
+    /**
+     * @return list<ErrorLocation>|null
+     */
     public function getLocations(): ?array
     {
         return $this->locations;
     }
 
+    /**
+     * @param list<ErrorLocation> $locations
+     */
     public function setLocations(array $locations): void
     {
         $this->locations = $locations;
     }
 
+    /**
+     * @return list<string>|null
+     */
     public function getPath(): ?array
     {
         return $this->path;
     }
 
+    /**
+     * @param list<string> $path
+     */
     public function setPath(array $path): void
     {
         $this->path = $path;
     }
 
-    public function getExtensions(): ?\stdClass
+    public function getExtensions(): ?stdClass
     {
         return $this->extensions;
     }
 
-    public function setExtensions(\stdClass $extensions): void
+    public function setExtensions(stdClass $extensions): void
     {
         $this->extensions = $extensions;
     }
 
-    public static function fromObject(\stdClass $error): self
+    public static function fromObject(stdClass $error): self
     {
         $result = new self($error->message ?? 'Unknown error');
 
         if (isset($error->locations) && is_array($error->locations)) {
-            $result->setLocations($error->locations);
+            $locations = [];
+            foreach ($error->locations as $item) {
+                if (!$item instanceof stdClass) {
+                    continue;
+                }
+
+                $locations[] = ErrorLocation::fromObject($item);
+            }
+
+            $result->setLocations($locations);
         }
 
         if (isset($error->path) && is_array($error->path)) {
-            $result->setPath($error->path);
+            $path = [];
+            foreach ($error->path as $item) {
+                if (!is_string($item)) {
+                    continue;
+                }
+
+                $path[] = $item;
+            }
+
+            $result->setPath($path);
         }
 
-        if (isset($error->extensions) && $error->extensions instanceof \stdClass) {
+        if (isset($error->extensions) && $error->extensions instanceof stdClass) {
             $result->setExtensions($error->extensions);
         }
 

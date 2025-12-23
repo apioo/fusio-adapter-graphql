@@ -21,6 +21,8 @@
 
 namespace Fusio\Adapter\GraphQL;
 
+use stdClass;
+
 /**
  * ErrorCollection
  *
@@ -28,33 +30,38 @@ namespace Fusio\Adapter\GraphQL;
  * @license http://www.apache.org/licenses/LICENSE-2.0
  * @link    https://www.fusio-project.org/
  *
- * @template-extends \ArrayObject<int, Error>
+ * @extends \ArrayObject<int, Error>
  */
 class ErrorCollection extends \ArrayObject
 {
-    public function __construct(array $errors)
-    {
-        parent::__construct($this->build($errors));
-    }
-
     public function getFirstMessage(): string
     {
-        if ($this->offsetExists(0)) {
-            return $this->offsetGet(0)->getMessage(); 
-        } else {
-            return 'An unknown error occurred';
-        }
+        return $this->offsetGet(0)?->getMessage() ?? 'An unknown error occurred';
     }
 
-    private function build(array $errors): array
+    public function get(int $index): ?Error
+    {
+        return $this->offsetGet($index);
+    }
+
+    /**
+     * @param array<mixed, mixed> $errors
+     */
+    public static function fromArray(array $errors): self
     {
         $result = [];
         foreach ($errors as $error) {
-            if ($error instanceof \stdClass) {
-                $result[] = Error::fromObject($error);
+            if (is_array($error)) {
+                $error = (object) $error;
             }
+
+            if (!$error instanceof stdClass) {
+                continue;
+            }
+
+            $result[] = Error::fromObject($error);
         }
 
-        return $result;
+        return new self($result);
     }
 }

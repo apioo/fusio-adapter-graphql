@@ -22,6 +22,7 @@
 namespace Fusio\Adapter\GraphQL;
 
 use GuzzleHttp;
+use PSX\Json\Parser;
 
 /**
  * Client
@@ -33,7 +34,7 @@ use GuzzleHttp;
 class Client implements ClientInterface
 {
     private string $baseUrl;
-    private \GuzzleHttp\Client $httpClient;
+    private GuzzleHttp\Client $httpClient;
 
     public function __construct(string $baseUrl)
     {
@@ -48,14 +49,14 @@ class Client implements ClientInterface
         ]);
 
         $body = (string) $response->getBody();
-        $data = \json_decode($body);
+        $data = Parser::decode($body);
 
         if (!$data instanceof \stdClass) {
             return null;
         }
 
         if (isset($data->errors) && is_array($data->errors)) {
-            throw new ErrorException(new ErrorCollection($data->errors));
+            throw new ErrorException(ErrorCollection::fromArray($data->errors));
         } elseif (isset($data->data)) {
             return $data->data;
         } else {
@@ -63,6 +64,10 @@ class Client implements ClientInterface
         }
     }
 
+    /**
+     * @param array<string, mixed>|null $variables
+     * @return array{query: string, operationName?: string, variables?: array<string, mixed>}
+     */
     private function getJson(string $query, ?array $variables = null, ?string $operationName = null): array
     {
         $json = ['query' => $query];
