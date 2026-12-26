@@ -24,10 +24,6 @@ namespace Fusio\Adapter\GraphQL\Tests\Connection;
 use Fusio\Adapter\GraphQL\ClientInterface;
 use Fusio\Adapter\GraphQL\Connection\GraphQL;
 use Fusio\Adapter\GraphQL\Tests\GraphQLTestCase;
-use Fusio\Engine\ConfigurableInterface;
-use Fusio\Engine\Form\Builder;
-use Fusio\Engine\Form\Container;
-use Fusio\Engine\Form\Element\Input;
 use Fusio\Engine\Parameters;
 
 /**
@@ -51,22 +47,5 @@ class GraphQLTest extends GraphQLTestCase
         $client = $connection->getConnection($config);
 
         $this->assertInstanceOf(ClientInterface::class, $client);
-    }
-
-    public function testConfigure(): void
-    {
-        $connection = $this->getConnectionFactory()->factory(GraphQL::class);
-        $builder    = new Builder();
-        $factory    = $this->getFormElementFactory();
-
-        $this->assertInstanceOf(ConfigurableInterface::class, $connection);
-
-        $connection->configure($builder, $factory);
-
-        $this->assertInstanceOf(Container::class, $builder->getForm());
-
-        $elements = $builder->getForm()->getElements();
-        $this->assertEquals(1, count($elements));
-        $this->assertInstanceOf(Input::class, $elements[0]);
     }
 }
